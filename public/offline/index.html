@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f2ea">
+  <title>Offline QR · Pastty</title>
+  <meta name="description" content="Send a file from screen to camera with animated QR codes, even without internet.">
+  <link rel="canonical" href="https://pastty.com/offline/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/optical.css">
+</head>
+<body class="optical-page">
+  <a class="skip-link" href="#main" data-text="skip">Skip to transfer</a>
+  <header class="optical-header">
+    <a id="home-link" class="brand" href="/" aria-label="Pastty"><img src="/icon.svg" alt="" width="42" height="42"><span>Pastty<span class="brand-period">.</span></span></a>
+    <div class="header-tools">
+      <a id="language-link" href="?lang=es" lang="es">Español</a>
+      <button class="theme-toggle" id="btn-theme" type="button" aria-label="Use dark theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+    </div>
+  </header>
+  <main class="optical-main" id="main" tabindex="-1">
+    <div class="optical-heading">
+      <h1><span data-text="heading">Offline QR</span><span class="brand-period">.</span></h1>
+      <p data-text="intro">Send a file from one screen to another device’s camera, without internet.</p>
+      <p id="offline-ready" class="optical-ready" role="status">Open Pastty on both devices while online to prepare this mode.</p>
+    </div>
+    <div class="optical-card">
+      <div class="optical-switch">
+        <button id="mode-send" type="button" aria-controls="send-panel" aria-pressed="true" data-text="send">Send</button>
+        <button id="mode-receive" type="button" aria-controls="receive-panel" aria-pressed="false" data-text="receive">Receive</button>
+      </div>
+      <section id="send-panel" aria-labelledby="mode-send">
+        <div id="send-setup" class="optical-stack">
+          <p data-text="sendGuide">Open Receive on the other device. Choose a file up to 2 MiB here.</p>
+          <label for="file" data-text="file">File</label>
+          <input id="file" type="file">
+          <button id="start-send" class="btn-primary" type="button" disabled data-text="startSend">Start QR animation</button>
+        </div>
+        <div id="send-live" class="optical-stack" hidden>
+          <p id="send-file" class="optical-filename"></p>
+          <div class="optical-actions">
+            <button id="pause-send" class="optical-secondary" type="button" data-text="pause">Pause</button>
+            <button id="stop-send" class="optical-secondary" type="button" data-text="stop">Stop</button>
+            <label class="optical-speed">
+              <span data-text="speed">Speed</span>
+              <select id="qr-fps">
+                <option value="8" data-text="steady">Steady · 8 QR/s</option>
+                <option value="16" data-text="fast">Fast · 16 QR/s</option>
+              </select>
+            </label>
+          </div>
+          <div class="optical-code">
+            <canvas id="qr-canvas" width="120" height="120" role="img" aria-label="Animated file transfer QR code"></canvas>
+          </div>
+        </div>
+        <p id="send-status" class="optical-status" role="status"></p>
+      </section>
+      <section id="receive-panel" class="optical-stack" aria-labelledby="mode-receive" hidden>
+        <p id="receive-guide" data-text="receiveGuide">Point the camera at the QR on the sending screen. Keep the whole code in view.</p>
+        <button id="start-camera" class="btn-primary" type="button" data-text="startCamera">Start camera</button>
+        <div id="camera-live" class="optical-stack" hidden>
+          <div class="optical-viewfinder"><video id="camera" playsinline muted aria-hidden="true"></video></div>
+          <div class="optical-progress">
+            <progress id="progress" max="100" value="0" aria-label="File received"></progress>
+            <span id="percent" aria-hidden="true">0%</span>
+          </div>
+          <button id="stop-camera" class="optical-secondary" type="button" data-text="stopCamera">Stop camera</button>
+        </div>
+        <p id="receive-status" class="optical-status" role="status"></p>
+        <div id="receive-result" class="optical-stack" hidden>
+          <p id="received-file" class="optical-filename"></p>
+          <div class="optical-actions">
+            <a id="save-file" class="btn-primary" data-text="download">Download file</a>
+            <button id="receive-another" class="optical-secondary" type="button" data-text="receiveAnother">Receive another file</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script defer src="/js/design.js"></script>
+  <script type="module" src="/js/optical/app.mjs"></script>
+</body>
+</html>

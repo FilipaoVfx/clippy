@@ -84,6 +84,25 @@ a service worker and a web manifest — so it can be served by either runtime un
 - `GET /health` exposing uptime and live session stats
 - Installable PWA with an offline app shell
 - In-tree QR encoder (byte mode, EC level M) — no CDN, works offline
+- Offline QR file transfer from screen to camera, with local verification and download
+
+### Offline QR transfer
+
+Open **Offline QR transfer** on both devices while online and wait for the
+offline-ready message. Afterwards, open `/offline/` even with internet
+disabled. Choose **Send** and a file up to 2 MiB on one device, then
+**Receive** and **Start camera** on the other. Keep the animation on screen
+until the receiver can download the file. The camera needs HTTPS or localhost.
+
+The file travels optically between the devices. RaptorQ repair packets let the
+receiver recover missed frames, and SHA-256 verifies the reconstructed file
+before download. The available 8 and 16 QR/s settings carry up to 8 and 16 KiB/s
+of source data respectively before repair packets and camera losses. Short
+clips and small files are the best fit.
+
+The QR reader, writer and repair codec are served locally. After upgrading
+ZXing or RaptorQ, run `npm run vendor:optical` and update the bundled license
+notices as needed.
 
 ---
 

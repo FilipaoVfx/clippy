@@ -19,6 +19,17 @@
 const BUILD_ID = '__BUILD_ID__';
 const CACHE = `clippy-${BUILD_ID}`;
 
+const OPTICAL_SHELL = [
+  '/offline/',
+  '/css/optical.css',
+  '/js/optical/app.mjs',
+  '/js/optical/protocol.mjs',
+  '/js/optical/worker.mjs',
+  '/vendor/optical.min.js',
+  '/vendor/zxing_full.wasm',
+  '/vendor/raptorq_bg.wasm',
+];
+
 // App shell: everything needed to render the UI offline.
 const SHELL = [
   '/',
@@ -40,6 +51,7 @@ const SHELL = [
   '/icon.svg',
   '/icon-192.png',
   '/icon-512.png',
+  ...OPTICAL_SHELL,
 ];
 
 self.addEventListener('install', (event) => {
@@ -68,6 +80,17 @@ self.addEventListener('activate', (event) => {
 // Allow the page to trigger an immediate activation of a waiting SW.
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'OPTICAL_READY' && event.ports[0]) {
+    event.waitUntil((async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        const assets = await Promise.all([...OPTICAL_SHELL, '/css/style.css', '/js/design.js'].map((url) => cache.match(url)));
+        event.ports[0].postMessage(assets.every((response) => response?.ok));
+      } catch {
+        event.ports[0].postMessage(false);
+      }
+    })());
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -85,22 +108,24 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/assets/motion/')) return;
 
   // Navigations → network-first so a fresh deploy is always served when online.
-  // Only the app itself refreshes the offline copy: content pages (/faq, /es/…)
+  // Only the two app entry points refresh their offline copies. Content pages (/faq, /es/…)
   // and 404s must never be stored as the app shell.
   if (req.mode === 'navigate') {
-    const isApp = url.pathname === '/' || url.pathname === '/index.html';
+    const isOptical = url.pathname === '/offline/' || url.pathname === '/offline' || url.pathname === '/offline/index.html';
+    const shell = isOptical ? '/offline/' : '/index.html';
+    const isApp = isOptical || url.pathname === '/' || url.pathname === '/index.html';
     event.respondWith(
       (async () => {
         try {
           const fresh = await fetch(req);
           if (isApp && fresh.ok && !fresh.redirected) {
             const cache = await caches.open(CACHE);
-            cache.put('/index.html', fresh.clone());
+            await cache.put(shell, fresh.clone()).catch(() => {});
           }
           return fresh;
         } catch {
           const cache = await caches.open(CACHE);
-          return (await cache.match(req)) || (await cache.match('/index.html'));
+          return (await cache.match(req)) || (await cache.match(shell)) || Response.error();
         }
       })()
     );

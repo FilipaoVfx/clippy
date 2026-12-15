@@ -172,7 +172,7 @@ export function mainContent(page, pages, { serving = false, ad = '', updated = '
       <div class="hero-copy">
         <h1>${page.h1}</h1>
         <p class="page-lede">${page.lede}</p>
-        <div class="page-cta"><a class="btn-primary page-btn" href="/">${esc(t.open)} ${ARROW}</a><span class="cta-note">${esc(t.ctaNote)}</span></div>
+        <div class="page-cta"><a class="btn-primary page-btn" href="/">${esc(t.open)} ${ARROW}</a><span class="cta-note">${esc(t.ctaNote)}</span>${page.secondaryCta ? `<a href="${esc(page.secondaryCta.href)}">${esc(page.secondaryCta.label)}</a>` : ''}</div>
       </div>
       ${fig}
     </header>

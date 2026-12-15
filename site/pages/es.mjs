@@ -20,6 +20,7 @@ export default [
     description: `Copia y pega texto, fotos y videos entre tu celular y tu computadora en tiempo real. Gratis, sin apps y sin cuenta: conecta hasta ${L.devices} dispositivos con un código.`,
     ogAlt: OG_ALT,
     h1: 'Copia y pega entre tu celular y tu computadora',
+    secondaryCta: { href: '/offline/?lang=es', label: 'Transferir por QR sin internet' },
     lede: 'Pastty es un portapapeles compartido que funciona en el navegador. Abre una sala en un dispositivo, únete desde el otro con un código y lo que envíes aparece al instante del otro lado.',
     figure: { src: '/assets/motion/pairing.webp', alt: 'Una laptop y un celular unidos por una hebra, los dos conectados.', tone: 'peach' },
     related: ['text', 'photos', 'iphone', 'android', 'airdrop', 'how'],
