@@ -1,6 +1,6 @@
 ---
 name: Pastty
-description: Tactile yellow connections on warm ivory, with confident black lettering.
+description: Cartoon sticker UI: thick ink outlines, hard offset shadows and bouncy motion on warm ivory, with confident black lettering.
 colors:
   paper: "#f4ece5"
   surface: "#f3eae2"
@@ -9,7 +9,7 @@ colors:
   ink: "#222122"
   muted: "#655d57"
   line: "#cfc2b8"
-  yellow: "#ffbd20"
+  yellow: "#ffae14"
   yellow-ink: "#946000"
   success: "#187947"
   error: "#ae302c"
@@ -60,10 +60,19 @@ typography:
     lineHeight: 1.3
     letterSpacing: "0.08em"
 rounded:
-  sm: "8px"
-  md: "14px"
-  lg: "24px"
+  sm: "12px"
+  md: "18px"
+  lg: "28px"
   pill: "32px"
+outline:
+  width: "3px"
+  style: "solid, colour = ink (light in dark theme)"
+shadows:
+  pop-sm: "2px 2px 0 ink"
+  pop: "4px 4px 0 ink"
+  pop-lg: "6px 6px 0 ink"
+motion:
+  ease-bounce: "cubic-bezier(.34, 1.56, .64, 1)"
 spacing:
   tight: "8px"
   control: "12px"
@@ -122,7 +131,7 @@ live HTML. The same vocabulary continues through pairing, waiting and sharing.
 - Warm ivory surfaces with black type and golden accents.
 - Real 3D device artwork around a quiet central task.
 - Chunky Russo One display lettering paired with Manrope interface text.
-- Rounded controls, fine warm borders and restrained ambient depth.
+- Rounded controls, thick ink outlines and hard offset shadows.
 - A dark theme that keeps the same material family and yellow accent.
 
 ## Colors
@@ -195,21 +204,26 @@ The dimensional source is the generated raster
 `public/assets/pastty-devices.webp`, based on the supplied Drive image. Exact
 source and generation prompt are recorded in
 [the asset provenance](docs/design/pastty-assets.md). Do not rebuild these devices
-as a collection of CSS shapes. Containers use tonal layering and thin borders;
-the home panel has an ambient shadow (`0 24px 45px #60442114`), while toasts use
-`0 8px 24px #3a291c24` for temporary elevation.
+as a collection of CSS shapes. Pastty is a cartoon sticker UI: every container, button, input, pill and toast
+carries a 3px solid ink outline (`--outline`) and a hard, blur-free offset shadow
+(`--shadow-pop-sm` 2px, `--shadow-pop` 4px, `--shadow-pop-lg` 6px). In the dark theme
+`--ink` is light, so outlines and shadows turn cream and stay visible. Large panels
+use the large shadow, controls the small or medium one.
 
-The pairing panel has one entrance, `room-arrives`: a short vertical settle with a
-2px-to-zero blur, lasting .65s with `cubic-bezier(.16,1,.3,1)`. The app remains
-still during use. Reduced motion removes that entrance and control/progress
-transitions; toast exit duration becomes 1ms so cleanup still completes.
+Interaction is physical: on hover a control lifts (`translate(-2px,-2px)`, bigger
+shadow); on `:active` it presses into its shadow (`translate(4px,4px)`, shadow 0).
+Those transitions use `--ease-bounce`, an overshoot curve, only under
+`prefers-reduced-motion: no-preference`. The pairing panel has one entrance,
+`room-arrives` (settle + slight scale, .65s); new clips and toasts pop in. The app
+otherwise stays still during use. Reduced motion removes the entrance and
+control/progress transitions; toast duration becomes 1ms so cleanup still completes.
 
 ## Shapes
 
-Controls are rounded pills or circles; fields and content items use smaller,
-practical corners. Reused radius tokens are 8px, 14px and 24px. The home panel
-uses 32px corners, reducing to 25px on mobile. Waiting uses 28px, and the connected
-surface 26px. These are purpose-specific containers, not a new universal radius.
+Controls are rounded pills or circles; fields and content items use chunky
+corners. Reused radius tokens are 12px, 18px and 28px. The home panel uses 36px
+corners, reducing to 28px on mobile; waiting uses 32px and the connected surface 32px.
+These are purpose-specific containers, not a new universal radius.
 Icons use inline SVG with rounded caps/joins and a consistent 1.8px stroke at 24px.
 The pasta-loop SVG mark also supplies the raster PWA icons.
 
