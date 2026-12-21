@@ -2,7 +2,23 @@
  * ParticleSystem: a fixed pool of instanced particles that ride strands.
  * Nothing is allocated per frame; spawns beyond capacity are dropped.
  */
-import { DynamicDrawUsage, InstancedMesh, Matrix4, Vector3 } from '/vendor/three.min.js';
+import { DynamicDrawUsage, ExtrudeGeometry, InstancedMesh, Matrix4, Shape, Vector3 } from '/vendor/three.min.js';
+
+/** Chunky five-point star (unit radius) for cartoon pop bursts. */
+export function starGeometry(points = 5, inner = 0.55) {
+  const shape = new Shape();
+  for (let i = 0; i < points * 2; i += 1) {
+    const a = (i / (points * 2)) * Math.PI * 2 + Math.PI / 2;
+    const r = i % 2 ? inner : 1;
+    if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const g = new ExtrudeGeometry(shape, {
+    depth: 0.5, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 1,
+  });
+  g.center();
+  return g;
+}
 
 export class ParticleSystem {
   /**
@@ -22,14 +38,15 @@ export class ParticleSystem {
     this.mesh.renderOrder = 4;
     if (outline) {
       this.hull = new InstancedMesh(geometry, outline, capacity);
-      this.hull.instanceMatrix = this.mesh.instanceMatrix; // same transforms
+      this.hull.instanceMatrix.setUsage(DynamicDrawUsage); // slightly larger copy = ink edge
       this.hull.frustumCulled = false;
       this.hull.count = 0;
       this.hull.renderOrder = 3;
     }
     this.items = Array.from({ length: capacity }, () => ({
-      path: null, u: 0, dir: 1, speed: 0, accel: 0, size: 1, delay: 0, age: 0, hullScale: 1,
+      path: null, u: 0, dir: 1, speed: 0, accel: 0, size: 1, delay: 0, age: 0, hullScale: 1.4,
     }));
+    this.onArrive = null; // (path, dir) when a particle reaches the far end
     this.active = 0;
     this._m = new Matrix4();
     this._p = new Vector3();
@@ -87,6 +104,7 @@ export class ParticleSystem {
       it.speed += it.accel * dt;
       it.u += it.dir * it.speed * dt;
       if (it.u > 1 || it.u < 0) {
+        this.onArrive?.(it.path, it.dir);
         this.kill(i);
       }
     }
@@ -96,14 +114,24 @@ export class ParticleSystem {
       it.path.pointAt(it.u, time, this._p);
       // Grow in at the start and shrink near the far end, so particles never pop.
       const edge = Math.min(1, it.age / 0.15, (it.dir > 0 ? 1 - it.u : it.u) / 0.06);
-      const s = it.size * Math.max(0.05, edge);
-      this._m.makeScale(s, s, s).setPosition(this._p);
+      // Pop in with overshoot, stretched along travel, squashed as it lands.
+      const k = Math.min(1, it.age / 0.25);
+      const pop = k >= 1 ? 1 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+      const s = it.size * Math.max(0.05, edge) * pop;
+      const wob = 1 + Math.sin(it.age * 14 + i) * 0.12;
+      this._m.makeScale(s * wob, s / wob, s).setPosition(this._p);
       this.mesh.setMatrixAt(drawn, this._m);
+      if (this.hull) {
+        const h = it.hullScale;
+        this._m.makeScale(s * wob * h, s / wob * h, s * h).setPosition(this._p);
+        this.hull.setMatrixAt(drawn, this._m);
+      }
       drawn += 1;
     }
     this.mesh.count = drawn;
     if (this.hull) this.hull.count = drawn;
     this.mesh.instanceMatrix.needsUpdate = drawn > 0;
+    if (this.hull) this.hull.instanceMatrix.needsUpdate = drawn > 0;
   }
 
   dispose() {

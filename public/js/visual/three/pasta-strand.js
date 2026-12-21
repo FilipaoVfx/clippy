@@ -29,7 +29,7 @@ export class PastaStrand {
     this.detail = detail;
     this.free = free;
     this.uniforms = strandUniforms({ color, seed, wobble, freq, speed, free });
-    const { fill, outline } = strandMaterials(this.uniforms, radius * 0.32);
+    const { fill, outline } = strandMaterials(this.uniforms, radius * 0.5);
     this.materials = [fill, outline];
     this.group = new Group();
     this.fill = new Mesh(undefined, fill);
@@ -46,7 +46,7 @@ export class PastaStrand {
       this.capGeometry = cap;
       this.cap = new Mesh(cap, fill);
       this.capOutline = new Mesh(cap, outline);
-      this.capOutline.scale.setScalar(1.32);
+      this.capOutline.scale.setScalar(1.5);
       this.group.add(this.capOutline, this.cap);
     }
 

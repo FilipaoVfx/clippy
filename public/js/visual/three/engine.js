@@ -22,7 +22,7 @@ import { deviceMaterials, disposeMaterials, PALETTE } from './materials.js';
 import { DeviceNode, deviceGeometries } from './device-node.js';
 import { ConnectionCurve } from './connection-curve.js';
 import { PastaStrand } from './pasta-strand.js';
-import { ParticleSystem } from './particle-system.js';
+import { ParticleSystem, starGeometry } from './particle-system.js';
 import { FrameGovernor, lowerProfile } from './performance.js';
 
 /** Smooth path a -> b, bowed sideways, with one loop that rises toward the camera. */
@@ -116,7 +116,8 @@ export class Engine {
 
     this.mats = deviceMaterials();
     this.geo = deviceGeometries();
-    this.geo.dot = new IcosahedronGeometry(1, 1);
+    this.geo.dot = new IcosahedronGeometry(1, 0); // chunky blob
+    this.geo.star = starGeometry();
     this.geo.cube = new BoxGeometry(1.5, 1.5, 1.5);
 
     this.ambientGroup = new Group();
@@ -124,7 +125,7 @@ export class Engine {
     this.scene.add(this.ambientGroup, this.networkGroup);
 
     this.textParticles = new ParticleSystem({
-      geometry: this.geo.dot, material: this.mats.particleText, capacity: 96, outline: this.mats.particleInk,
+      geometry: this.geo.star, material: this.mats.particleText, capacity: 96, outline: this.mats.particleInk,
     });
     this.mediaParticles = new ParticleSystem({
       geometry: this.geo.cube, material: this.mats.particleMedia, capacity: 40, outline: this.mats.particleInk,
@@ -135,6 +136,13 @@ export class Engine {
     });
     this.scene.add(this.textParticles.hull, this.textParticles.mesh, this.mediaParticles.hull, this.mediaParticles.mesh);
     this.ambientGroup.add(this.ambientParticles.hull, this.ambientParticles.mesh);
+    // A packet landing squashes the device it arrives at.
+    const arrive = (path, dir) => {
+      if (dir > 0) path.node?.bump(this.time);
+      else this.self?.bump(this.time);
+    };
+    this.textParticles.onArrive = arrive;
+    this.mediaParticles.onArrive = arrive;
     this.applyProfileLimits();
 
     this.selfType = localDeviceType();
@@ -392,6 +400,7 @@ export class Engine {
       seed: slot * 2.3,
       flip: slot % 2 === 0 ? 1 : -1,
     });
+    link.node = node;
     link.strand.set('uProgress', 1);
     link.group.position.z = -0.3;
     this.networkGroup.add(link.group, node.group);

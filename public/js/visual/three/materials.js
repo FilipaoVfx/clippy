@@ -18,9 +18,9 @@ import {
 export const PALETTE = Object.freeze({
   ivory: '#f7f2ea',
   cream: '#fff8ed',
-  pasta: '#ffc857',
-  golden: '#ffb52e',
-  orange: '#ff963d',
+  pasta: '#ffc83a',
+  golden: '#ffa81a',
+  orange: '#ff8a2a',
   peach: '#f5c6a5',
   charcoal: '#191919',
   muted: '#a5a09a',
@@ -28,7 +28,7 @@ export const PALETTE = Object.freeze({
   bodyShade: '#d9cfc2',
   screen: '#2a2623',
   online: '#2fc46b',
-  waiting: '#ffb52e',
+  waiting: '#ffa81a',
   offline: '#a5a09a',
 });
 
@@ -77,8 +77,8 @@ void main() {
   } else {
     vec3 n = normalize(vNormal);
     float d = dot(n, normalize(vec3(-0.35, 0.72, 0.6)));
-    col = d > 0.42 ? uColor : (d > -0.12 ? mix(uShade, uColor, 0.45) : uShade);
-    if (d > 0.88) col = uHi;
+    col = d > 0.35 ? uColor : uShade;
+    if (d > 0.86) col = uHi;
     col = mix(col, uGlowColor, uGlow * 0.6);
     float pulse = uPulseAmp * smoothstep(0.1, 0.0, abs(vU - uPulse));
     col = mix(col, vec3(1.0, 0.97, 0.86), clamp(pulse, 0.0, 1.0));
@@ -136,7 +136,7 @@ export function strandMaterials(uniforms, outlineWidth) {
 
 /** Three-step ramp: flat cartoon shading instead of smooth gradients. */
 function toonRamp() {
-  const tex = new DataTexture(new Uint8Array([90, 180, 255]), 3, 1, RedFormat);
+  const tex = new DataTexture(new Uint8Array([70, 165, 255]), 3, 1, RedFormat);
   tex.minFilter = NearestFilter;
   tex.magFilter = NearestFilter;
   tex.generateMipmaps = false;
@@ -161,7 +161,7 @@ export function deviceMaterials() {
     waiting: new MeshBasicMaterial({ color: PALETTE.waiting }),
     offline: new MeshBasicMaterial({ color: PALETTE.offline }),
     ring: new MeshBasicMaterial({ color: PALETTE.orange, transparent: true, opacity: 0, depthWrite: false }),
-    particleText: new MeshBasicMaterial({ color: '#fff1c2' }),
+    particleText: new MeshBasicMaterial({ color: '#ffe27a' }),
     particleMedia: new MeshBasicMaterial({ color: PALETTE.orange }),
     particleInk: new MeshBasicMaterial({ color: PALETTE.charcoal, side: BackSide }),
   };

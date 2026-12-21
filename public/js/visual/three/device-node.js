@@ -101,6 +101,7 @@ export class DeviceNode {
     this.scale = 1;
     this.appearAt = null; // scene time it pops in; null = hidden
     this.popAt = -1;
+    this.bumpAt = -1;
     this.build();
   }
 
@@ -114,7 +115,7 @@ export class DeviceNode {
       const hull = new Mesh(this.geo[geoKey], this.mats.ink);
       hull.position.copy(mesh.position);
       hull.rotation.copy(mesh.rotation);
-      hull.scale.setScalar(1.06);
+      hull.scale.setScalar(1.1);
       this.body.add(hull);
       this.parts.push({ mesh: hull, kind: 'ink' });
     }
@@ -196,6 +197,11 @@ export class DeviceNode {
     this.popAt = time;
   }
 
+  /** Small squash when a packet lands. */
+  bump(time) {
+    this.bumpAt = time;
+  }
+
   setStatus(status) {
     if (this.status === status) return;
     this.status = status;
@@ -209,19 +215,28 @@ export class DeviceNode {
   }
 
   update(time) {
-    // Entrance: a short overshoot pop, then a gentle float.
+    // Entrance: overshoot pop with squash & stretch, then a gentle float.
     let s = 1;
+    let sq = 0; // >0 stretches tall and thin, <0 squashes flat and wide
     if (this.appearAt !== null) {
-      const t = Math.min(1, (time - this.appearAt) / 0.65);
+      const t = Math.min(1, (time - this.appearAt) / 0.7);
       s = t >= 1 ? 1 : Math.max(0.0001, easeOutBack(t));
+      if (t < 1) sq = Math.sin(t * Math.PI * 3) * (1 - t) * 0.22;
     } else {
       s = 0.0001;
     }
     if (this.popAt >= 0) {
-      const t = (time - this.popAt) / 0.45;
-      if (t >= 0 && t < 1) s *= 1 + Math.sin(t * Math.PI) * 0.12;
+      const t = (time - this.popAt) / 0.55;
+      if (t >= 0 && t < 1) {
+        s *= 1 + Math.sin(t * Math.PI) * 0.1;
+        sq += Math.sin(t * Math.PI * 3) * (1 - t) * 0.2;
+      }
     }
-    if (!this.hold) this.group.scale.setScalar(this.scale * s);
+    if (this.bumpAt >= 0) {
+      const t = (time - this.bumpAt) / 0.4;
+      if (t >= 0 && t < 1) sq -= Math.sin(t * Math.PI * 2) * (1 - t) * 0.14;
+    }
+    if (!this.hold) this.group.scale.set(this.scale * s * (1 - sq * 0.5), this.scale * s * (1 + sq), this.scale * s * (1 - sq * 0.5));
 
     const dim = this.status === 'disconnected';
     this.body.position.y = dim ? -0.15 : Math.sin(time * 0.9 + this.seed) * 0.07;
