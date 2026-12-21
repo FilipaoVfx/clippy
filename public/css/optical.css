@@ -30,46 +30,46 @@
 
 .optical-card {
   background: var(--surface-solid);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border: var(--outline, 3px solid var(--ink));
+  border-radius: 28px;
+  box-shadow: var(--shadow-pop-lg, 6px 6px 0 var(--ink));
   padding: clamp(1rem, 4vw, 1.5rem);
 }
 
 .optical-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: .25rem;
+  gap: .5rem;
+  border: var(--outline, 3px solid var(--ink));
   background: var(--input);
   margin-bottom: 1.25rem;
-  padding: .25rem;
+  padding: .4rem;
   border-radius: var(--radius-md);
 }
 
 .optical-switch button, .optical-secondary, .optical-speed select {
   font: inherit;
   font-weight: 800;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  color: var(--ink);
+  border-radius: 14px;
   min-height: 44px;
   background: transparent;
   padding: .35rem .65rem;
 }
 
 .optical-switch [aria-pressed="true"] {
-  border-color: var(--line);
-  background: var(--surface-solid);
-  box-shadow: var(--shadow-md);
+  background: var(--yellow);
+  color: #191919;
 }
 
-.optical-stack { display: grid; gap: .85rem; }
+.optical-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .optical-stack label[for="file"] { font-weight: 800; margin-bottom: -.5rem; }
 .optical-stack input[type="file"] {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--line);
+  border: var(--outline, 3px solid var(--ink));
   padding: .5rem;
-  border-radius: var(--radius-sm);
+  border-radius: 14px;
   background: var(--paper);
 }
 
@@ -83,7 +83,7 @@
 
 .optical-stack .btn-primary:disabled { opacity: .6; }
 .optical-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.optical-secondary, .optical-speed select { border-color: var(--line); background: var(--paper); }
+.optical-secondary, .optical-speed select { background: var(--paper); }
 .optical-stack > .optical-secondary { justify-self: start; }
 .optical-speed { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .4rem; font-size: .875rem; }
 .optical-speed select { color: var(--ink); }
@@ -99,6 +99,7 @@
   justify-self: center;
 }
 
+/* The renderer includes four white modules on each side. */
 .optical-code canvas {
   display: block;
   width: 100%;
@@ -108,6 +109,7 @@
 }
 
 .optical-viewfinder {
+  border: var(--outline, 3px solid var(--ink));
   overflow: hidden;
   background: var(--ink);
   border-radius: var(--radius-md);
@@ -121,5 +123,42 @@
 }
 
 .optical-progress { display: flex; align-items: center; gap: .65rem; }
-.optical-progress progress { width: 100%; accent-color: var(--yellow-ink); }
+.optical-progress progress {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 1.25rem;
+  overflow: hidden;
+  border: var(--outline, 3px solid var(--ink));
+  border-radius: 1rem;
+  background: var(--input);
+  box-shadow: var(--shadow-pop-sm, 2px 2px 0 var(--ink));
+}
+.optical-progress progress::-webkit-progress-bar { background: var(--input); }
+.optical-progress progress::-webkit-progress-value { background: var(--yellow); }
+.optical-progress progress::-moz-progress-bar { background: var(--yellow); }
 .optical-progress span { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: end; }
+
+.optical-header #language-link {
+  padding: .5rem .75rem;
+  border-radius: 2rem;
+  text-decoration: none;
+  font-weight: 800;
+}
+.optical-page :is(#language-link,.btn-primary,.optical-secondary,select,.optical-switch button) {
+  border: var(--outline, 3px solid var(--ink));
+  box-shadow: var(--shadow-pop-sm, 2px 2px 0 var(--ink));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .optical-page :is(#language-link,.btn-primary,.optical-secondary,select,.optical-switch button):not(:disabled) {
+    transition: transform .18s var(--ease-bounce, cubic-bezier(.34,1.56,.64,1)), box-shadow .15s;
+  }
+  .optical-page :is(#language-link,.btn-primary,.optical-secondary,select,.optical-switch button):not(:disabled):hover {
+    transform: translate(-1px,-1px);
+    box-shadow: var(--shadow-pop, 4px 4px 0 var(--ink));
+  }
+  .optical-page :is(#language-link,.btn-primary,.optical-secondary,select,.optical-switch button):not(:disabled):active {
+    transform: translate(2px,2px);
+    box-shadow: none;
+  }
+}
